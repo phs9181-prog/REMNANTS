@@ -48,8 +48,10 @@ canvas,#pad,#pad *{touch-action:none}
 #pad .g.dp{display:grid;grid-template-columns:repeat(3,54px);grid-template-areas:". u ." "l . r" ". d .";gap:3px;justify-items:center}
 #pad .dp [data-k=ArrowLeft]{grid-area:l}#pad .dp [data-k=ArrowRight]{grid-area:r}#pad .dp [data-k=ArrowUp]{grid-area:u}#pad .dp [data-k=ArrowDown]{grid-area:d}
 #pad .dp button{width:54px;height:54px}
-/* 오른쪽 묶음(화면 위에 겹치는 모드): 점프를 맨 위(공격 위)에, 나머지는 아래 한 줄 */
-#pad:not(.side):not(.port) .g:last-child{display:grid;grid-template-areas:". . . . j" "p c x v z";gap:8px 12px;align-items:end;justify-items:center}
+/* 오른쪽 묶음(화면 위에 겹치는 모드): 세로 모드와 같은 2열 — ⏸ 점프 / 스킬 필살 / 회피 공격 */
+#pad:not(.side):not(.port) .g:last-child{display:grid;grid-template-columns:repeat(2,60px);grid-template-areas:"p j" "x v" "c z";gap:6px 8px;align-items:center;justify-items:center}
+#pad:not(.side):not(.port) .g:last-child button{width:60px;height:60px;font-size:15px;align-self:center}
+#pad:not(.side):not(.port) .g:last-child button.sm{width:42px;height:42px}
 #pad:not(.side):not(.port) [data-k=Space]{grid-area:j}#pad:not(.side):not(.port) [data-k=KeyP]{grid-area:p}#pad:not(.side):not(.port) .g:last-child [data-k=KeyC]{grid-area:c}#pad:not(.side):not(.port) [data-k=KeyX]{grid-area:x}#pad:not(.side):not(.port) [data-k=KeyV]{grid-area:v}#pad:not(.side):not(.port) [data-k=KeyZ]{grid-area:z}
 #pad button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:2px solid #5b4a94;background:rgba(42,33,71,.72);color:#efeaff;font:700 16px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;width:68px;height:68px;border-radius:50%;padding:0}
 #pad button.big{width:84px;height:84px;font-size:18px}
