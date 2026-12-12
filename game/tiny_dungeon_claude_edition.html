@@ -266,7 +266,7 @@ run(p){sfx('kick');p.dash=DASH_T;p.dKind=0;p.fkExt=0;p.inv=.22;p.dSet=new Set();
   sp:{name:'별똥비',desc:'앞쪽에 마력 별똥 7개를 떨어뜨림 (게이지)',run(p){const s=G.stats,n=7*Math.max(1,Math.round(s.waveN));
    for(let i=0;i<n;i++){const x=p.x+p.f*(90+(i%7)*105+rnd(-20,20));pshots.push({k:'met',x:x-p.f*160,y:-60,tx:x,delay:i*.07+rnd(0,.05),dm:s.dmg*2.2})}}}},
 {name:'구미호',slots:9,hp:5,speed:300,dmg:1,reach:80,col:'#e08a3a',shoe:'#efe8dc',look:'fox',dodge:'fox',kit:{moves:MOVES_FOX},desc:'날쌘 손톱과 꼬리, 따라가는 여우불 [제안]',
-  ab:{name:'분신 바꿔치기',cd:2.2,desc:'분신을 남기고 방향키 쪽으로 빠짐, 분신은 적을 끌다 터짐',
+  ab:{name:'분신 바꿔치기',cd:2.2,desc:'분신을 남기고 방향키 쪽으로 빠지며 지나친 적을 벰',
    run(p){swapRun(p)}},
   sp:{name:'정기 흡수',desc:'주변 적의 정기를 빨아 체력 회복 → 가득 차면 발톱 가르기 (게이지)',run(p){p.absT=ABS_T;p.absTk=0;p.jg=0;sfx('spch',.6)}}},
 {name:'드래곤 소녀',slots:9,hp:6,speed:260,dmg:1,reach:84,col:'#d04a4a',shoe:'#8a2a2a',look:'dragon',dodge:'wing',kit:{moves:MOVES_DRAGON},desc:'날개와 꼬리, 불을 뿜는 숨결 [제안]',
@@ -321,9 +321,9 @@ function updBreath(p,dt){ /* 용의 숨결: 뿜는 동안 제자리, 무적. 깨
 /* ---- 구미호 스킬·필살기 (2026-12-12 사용자 결정) ----
  분신 바꿔치기(X): 그 자리에 분신을 남기고 누른 방향키 쪽으로 빠짐(안 누르면 뒤로, ↑는 위로). 분신이 있는 동안 적은 분신을 노리고, 사라질 때 여우불로 터짐 (터짐은 조정관 제안 그대로)
  정기 흡수(V): ABS_T초 동안 둘레 ABS_R 안 적에게서 정기를 빨아 피해를 주고, 준 피해의 ABS_HEAL만큼 체력으로 바꿈. 빤 정기가 ABS_FULL만큼 차면 앞으로 강한 발톱 가르기. 다 차기 전에 시간이 끝나면(범위에 적이 없을 때 등) 발톱 공격 없이 끝남 */
-const SWAP_T=.2,SWAP_V=1150,DECOY_T=2.2,ABS_T=3.5,ABS_TICK=.2,ABS_R=250,ABS_TD=.35,ABS_HEAL=.3,ABS_FULL=7,CLAW_W=430;
+const SWAP_DM=1.5,SWAP_T=.2,SWAP_V=1150,DECOY_T=2.2,ABS_T=3.5,ABS_TICK=.2,ABS_R=250,ABS_TD=.35,ABS_HEAL=.3,ABS_FULL=7,CLAW_W=430;
 function swapRun(p){const dx=(any('KeyD','ArrowRight')?1:0)-(any('KeyA','ArrowLeft')?1:0),up=any('KeyW','ArrowUp');
- G.decoy={x:p.x,y:p.y,f:p.f,l:DECOY_T};p.swap=SWAP_T;p.swDx=dx||(up?0:-p.f);p.inv=Math.max(p.inv,.4);p.atk=0;
+ G.decoy={x:p.x,y:p.y,f:p.f,l:DECOY_T};p.swap=SWAP_T;p.swDx=dx||(up?0:-p.f);p.swSet=new Set();p.inv=Math.max(p.inv,.4);p.atk=0;
  if(up){p.vy=-1050;p.gr=false;p.coy=0}sfx('dodge');
  for(let i=0;i<14;i++)fx.push({x:p.x+rnd(-30,30),y:p.y-rnd(10,150),vx:rnd(-80,80),vy:rnd(-120,0),l:rnd(.25,.45),c:'#f4f0ff',s:9,g:-.2})} /* 둔갑 연기 */
 function updDecoy(dt){const o=G.decoy;if(!o)return;o.l-=dt;if(o.l>0)return;G.decoy=null;
@@ -927,7 +927,8 @@ if(p.buf>0&&p.dash<=0&&p.roll<=0&&!(p.dk>0)&&!(p.spT>0)&&(p.atk<=0||(p.comboT>0&
  }else if(p.dk>0){ /* 내려찍기: 앞으로 비스듬히 빠르게 떨어짐, 맞히면 튕겨 오름 */
   p.vx=p.f*320;p.vy=950;
   if(strike({x:p.f>0?p.x-20:p.x-90,y:p.y-90,w:110,h:110},s.dmg*1.5*(s.heavy?2:1),480,p.dkSet,{kick:1,up:-240,hs:.07,sh:.15})&&!s.heavy&&(p.dkB||0)<2){p.dkB=(p.dkB||0)+1;p.dk=0;p.vy=p.dkB===1?-640:-420;if(p.dkB===1)p.aj=Math.max(p.aj,1)} /* 튕김은 공중에서 최대 2번 (두 번째는 낮게), 3번째부터는 그대로 땅까지. 착지하면 초기화 */ /* 맞히면 튕겨 오름 (무거운 신발은 그대로 땅까지 내리꽂음) */
- }else if(p.swap>0){p.swap-=dt;p.vx=p.swDx*SWAP_V*(p.swap>SWAP_T*.3?1:.5) /* 분신 바꿔치기: 누른 방향으로 빠짐 */
+ }else if(p.swap>0){p.swap-=dt;p.vx=p.swDx*SWAP_V*(p.swap>SWAP_T*.3?1:.5); /* 분신 바꿔치기: 누른 방향으로 빠짐 */
+  strike({x:p.x-40,y:p.y-150,w:80,h:150},s.dmg*SWAP_DM,320,p.swSet,{up:-260,hs:.04,sh:.08,fromX:p.x-(p.swDx||p.f)*60,noBonus:1}) /* 빠지면서 지나친 적도 벰 (사용자 2026-12-12) */
  }else if(p.recoilT>0){p.recoilT-=dt /* 반동으로 튕겨 나는 중: 조작 잠깐 무시 */
  }else if(p.roll<=0&&!(p.spT>0)){
   const tv=dir*s.speed*(p.atk>0?.3:1)+p.f*p.push;

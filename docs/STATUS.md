@@ -36,7 +36,7 @@ _마지막 갱신: 2026-12-12 (Claude, 나머지 캐릭터 4명 도형 그림 + 
   - **기사·마녀·구미호·드래곤 소녀**: 코드로 그린 도형 모습(임시, 키는 격투가와 비슷한 약 170px). 전투 방식은 설정집에 없어서 전부 **[제안]**, 상세는 [DESIGN.md](DESIGN.md) "나머지 캐릭터 임시 전투 [제안]". 유물 슬롯 9
   - 기사는 예전 격투가 색 변형 그림 + Shockwave 대신 도형 + 검과 방패로 바뀜
   - 구미호는 원래 여우구슬 교환으로 해금(설정 그대로)이지만 시험용으로 지금은 열어 둠
-  - 구미호 스킬·필살기는 사용자 결정으로 교체 (2026-12-12): X 분신 바꿔치기(방향키 쪽으로 빠지고 분신이 적을 끎), V 정기 흡수(범위 피해 → 체력 회복, 정기가 차면 발톱 가르기, 못 채우면 그냥 끝). 미리보기 [screenshot_gumiho_skills.png](screenshot_gumiho_skills.png)
+  - 구미호 스킬·필살기는 사용자 결정으로 교체 (2026-12-12): X 분신 바꿔치기(방향키 쪽으로 빠지며 지나친 적을 베고, 분신이 적을 끎), V 정기 흡수(범위 피해 → 체력 회복, 정기가 차면 발톱 가르기, 못 채우면 그냥 끝). 미리보기 [screenshot_gumiho_skills.png](screenshot_gumiho_skills.png)
   - 격투가 전용 유물(철권 붕대, 메아리 주먹, 회오리 차기, 남는 기운)은 다른 캐릭터에게 안 나옴. 쌍 참격·깨진 거울은 다른 캐릭터 필살기 개수/피해를 늘림
   - 소리: 격투가 전용 주먹·발차기 소리 대신 휘두를 때 회피 소리, 맞힐 때 타격음을 임시로 씀
   - 미리보기: [screenshot_shape_chars_moves.png](screenshot_shape_chars_moves.png), [screenshot_shape_chars_select.png](screenshot_shape_chars_select.png)
