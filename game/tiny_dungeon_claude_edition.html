@@ -44,10 +44,15 @@ html,body{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-us
 canvas,#pad,#pad *{touch-action:none}
 #pad{display:none;position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:5}
 #pad .g{display:flex;gap:12px;align-items:flex-end}
-/* 왼쪽 묶음: 십자 방향키 (▲ = 점프, ▼ = 발판 아래로) */
+/* 왼쪽 묶음: 조이스틱 자리 (예전 십자키 격자 크기 그대로 사용) */
 #pad .g.dp{display:grid;grid-template-columns:repeat(3,54px);grid-template-areas:". u ." "l . r" ". d .";gap:3px;justify-items:center}
 #pad .dp [data-k=ArrowLeft]{grid-area:l}#pad .dp [data-k=ArrowRight]{grid-area:r}#pad .dp [data-k=ArrowUp]{grid-area:u}#pad .dp [data-k=ArrowDown]{grid-area:d}
 #pad .dp button{width:54px;height:54px}
+/* 조이스틱: 왼쪽 네모 영역 아무 데나 눌러 그 자리가 중심 → 끌면 이동, 위로 끌면 점프, 아래로 끌면 발판 아래로 */
+#joy{grid-column:1/4;grid-row:1/4;position:relative;pointer-events:auto;touch-action:none;width:calc(3 * var(--ds,54px) + 2 * var(--dg,3px));height:calc(3 * var(--ds,54px) + 2 * var(--dg,3px))}
+#joy .jb{position:absolute;left:50%;top:50%;width:64%;height:64%;margin:-32% 0 0 -32%;border-radius:50%;border:2px solid #5b4a94;background:rgba(42,33,71,.35);box-sizing:border-box;pointer-events:none}
+#joy .jk{position:absolute;left:50%;top:50%;width:48%;height:48%;margin:-24% 0 0 -24%;border-radius:50%;border:2px solid #8a78c8;background:rgba(42,33,71,.8);box-sizing:border-box}
+#joy.on .jk{background:rgba(214,58,90,.85)}
 /* 오른쪽 묶음(화면 위에 겹치는 모드): 세로 모드와 같은 2열 — 점프 / 스킬 필살 / 회피 공격. ⏸(와 그 위 🛠)는 화면 아래 가운데에 따로 */
 #pad:not(.side):not(.port) .g:last-child{display:grid;grid-template-columns:repeat(2,60px);grid-template-areas:". j" "x v" "c z";gap:6px 8px;align-items:center;justify-items:center}
 #pad:not(.side):not(.port) .g:last-child button{width:60px;height:60px;font-size:15px;align-self:center}
@@ -78,7 +83,7 @@ canvas,#pad,#pad *{touch-action:none}
  #pad button{background:rgba(42,33,71,.5)}
 }
 /* 가로 모드에서 게임 화면 양옆 여백이 충분하면(.side), 세로 모드에서는 게임 화면 아래 공간에(.port) 버튼을 2열 격자로 배치 (JS가 --bs, --gx 설정)
- 왼쪽: 십자 방향키 ▲◀▶▼   오른쪽: ⏸ 점프 / 스킬 필살 / 회피 공격 (▲도 점프) */
+ 왼쪽: 조이스틱(위=점프, 아래=발판 내려가기)   오른쪽: ⏸ 점프 / 스킬 필살 / 회피 공격 (▲도 점프) */
 #pad.side,#pad.port{top:0;padding:0;pointer-events:none}
 #pad.side .g,#pad.port .g{position:fixed;bottom:calc(var(--gb,12px) + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,var(--bs));gap:var(--gap,10px);align-items:center;justify-items:center}
 #pad.side .g:first-child,#pad.port .g:first-child{left:max(calc(env(safe-area-inset-left,0px) + 4px),var(--gxl,var(--gx)));grid-template-columns:repeat(3,var(--ds));gap:var(--dg,4px);grid-template-areas:". u ." "l . r" ". d ."}
@@ -100,7 +105,7 @@ canvas,#pad,#pad *{touch-action:none}
 <button id="devBtn" title="개발자 메뉴 (` 키)" hidden>🛠</button>
 <div id="dev"><div class="w"></div></div>
 <div id="pad">
- <div class="g dp"><button data-k="ArrowUp" title="점프">▲</button><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button data-k="ArrowDown" title="발판 아래로">▼</button></div>
+ <div class="g dp"><div id="joy" title="끌어서 이동 · 위로 점프 · 아래로 발판 내려가기"><div class="jb"><div class="jk"></div></div></div></div>
  <div class="g"><button class="sm" data-k="KeyP">⏸</button><button data-k="Space" title="방향키와 따로 누르는 점프">점프</button><button data-k="KeyC">회피</button><button data-k="KeyX">스킬</button><button data-k="KeyV">필살</button><button class="big" data-k="KeyZ">공격</button></div>
 </div>
 <script>
@@ -163,6 +168,21 @@ document.querySelectorAll('#pad button').forEach(b=>{
  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);K[c]=1;P[c]=1;b.classList.add('on')});
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
 });
+/* 조이스틱 → 방향키 입력으로 바꿔 넣음 (키보드와 똑같이 처리되어 메뉴 이동·점프 높이 조절도 그대로) */
+const JOY={DZ:.28,UP:.55,UP_OFF:.35,DN:.65,DN_OFF:.45}; /* 반지름 대비 비율: 좌우 시작, 위(점프) 켜짐/꺼짐, 아래 켜짐/꺼짐 */
+(()=>{const z=document.getElementById('joy');if(!z)return;const jb=z.querySelector('.jb'),jk=z.querySelector('.jk');let id=null,ox=0,oy=0;
+ const set=(c,v)=>{if(v&&!K[c])P[c]=1;K[c]=v?1:0};
+ const reset=()=>{id=null;z.classList.remove('on');jb.style.transform=jk.style.transform='';['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].forEach(c=>K[c]=0)};
+ const move=e=>{const R=jb.offsetWidth/2||40;let dx=e.clientX-ox,dy=e.clientY-oy;const d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
+  jk.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/R,ny=dy/R;
+  set('ArrowRight',nx>JOY.DZ);set('ArrowLeft',nx<-JOY.DZ);
+  set('ArrowUp',K.ArrowUp?ny<-JOY.UP_OFF:ny<-JOY.UP);set('ArrowDown',K.ArrowDown?ny>JOY.DN_OFF:ny>JOY.DN)};
+ z.addEventListener('pointerdown',e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;z.setPointerCapture(id);z.classList.add('on');
+  const q=z.getBoundingClientRect(),R=jb.offsetWidth/2,cx=q.left+q.width/2,cy=q.top+q.height/2,lim=q.width/2-R*.6; /* 누른 곳이 중심(영역 밖으로 너무 나가지 않게) */
+  ox=Math.max(cx-lim,Math.min(cx+lim,e.clientX));oy=Math.max(cy-lim,Math.min(cy+lim,e.clientY));jb.style.transform=`translate(${ox-cx}px,${oy-cy}px)`;move(e)});
+ z.addEventListener('pointermove',e=>{if(e.pointerId===id)move(e)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(n=>z.addEventListener(n,e=>{if(e.pointerId===id)reset()}));
+})();
 document.getElementById('pad').addEventListener('contextmenu',e=>e.preventDefault());
 /* 폰에서 연타·두 손가락으로 화면이 확대되지 않게 (iOS 사파리는 viewport 설정을 무시할 때가 있어 직접 막음) */
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
